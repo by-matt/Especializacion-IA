@@ -54,6 +54,12 @@ def test_alternativas_biologicas_trae_bioinsumos_sag():
     assert "BOTECTOR WG" in fragmentos[0]["texto"]
 
 
+def test_limitacion_lim_02_otro_idioma_y_sinonimos():
+    """Documenta lo que no hace: ver LIM-02 en docs/limitaciones.md."""
+    assert recuperar("pesticide residue limit for table grapes in Europe") == []
+    assert recuperar("¿Qué tolerancia aplica a mi exportación agrícola?") == []
+
+
 def test_contrato_cada_fragmento_tiene_fuente_y_texto():
     consultas = (
         "LMR Captan uva de mesa UE",

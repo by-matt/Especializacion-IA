@@ -2,7 +2,7 @@
 
 Servicio fitosanitario de cumplimiento de Límites Máximos de Residuos (LMR) para exportación de fruta fresca chilena (cerezas, uva de mesa, arándanos y manzanas) hacia la Unión Europea (Reglamento CE 396/2005) y Estados Unidos (US EPA 40 CFR Part 180), con sugerencia de bioinsumos registrados en el SAG de Chile y una interfaz web mínima para consultas. Los lotes de prueba son simulados y el corpus normativo proviene de fuentes oficiales públicas.
 
-Operaciones principales (documentadas en http://127.0.0.1:8000/docs al arrancar el servicio):
+Operaciones principales (documentadas en http://127.0.0.1:8000/docs y con ejemplos reales ejecutados en `docs/api.md`):
 
 - `GET /salud` (alias `GET /health`): informa disponibilidad, entorno, estado de credencial y modelo activo (`simulado`, `respaldo`, `real` o `ninguno` con estado 503).
 - `POST /consultar`: recibe `{"pregunta": "..."}` (3 a 500 caracteres) y devuelve dictamen normativo, `fuentes` del corpus y `trace_id`.
@@ -91,21 +91,31 @@ Verificadores de calidad, integración y seguridad disponibles sin red ni claves
 - `python verificar_matriz.py` (Matriz de Pruebas en `docs/matriz_pruebas.md`)
 - `python verificar_mitigaciones.py` (defensas contra inyección, alucinaciones y fugas)
 - `python verificar_riesgos.py` (Matriz de Riesgos viva en `docs/matriz_riesgos.md`)
+- `python generar_api_md.py --comprobar` (referencia generada en `docs/api.md`)
+- `python verificar_transferencia.py` (prueba de transferencia en `docs/prueba_transferencia.md`)
+- `python verificar_decisiones.py` (decisiones en `docs/decisiones.md` y limitaciones en `docs/limitaciones.md`)
 - `python verificar_readme.py` (coherencia técnica de este documento)
 
 ## Decisiones técnicas
 
-- **Recuperación por palabras clave y matriz normativa local, sin embeddings en el servicio base.** Garantiza respuestas deterministas, repetibles y verificables sin red ni claves. Su costo se declara en las limitaciones.
-- **Modelo simulado por omisión y fallo visible 503.** Las pruebas no dependen de cuotas externas. Pedir `MODELO=real` sin disponibilidad falla con 503 en vez de degradar en silencio; el respaldo solo actúa con `PERMITIR_RESPALDO=1`.
-- **Contratos en cada frontera y errores uniformes.** Pydantic valida entradas y `servicio/contratos.py` valida fronteras internas; todos los errores comparten el esquema `ErrorRespuesta` sin repetir el texto enviado.
-- **Defensa en capas, no solo un prompt.** Filtro de entrada en `servicio/seguridad.py`, descarte de fragmentos envenenados, limpieza de salida, verificación mecánica de fundamentación (`servicio/fundamentacion.py`) y logs JSON sin PII.
-- **Dos contenedores desacoplados.** `interfaz` consume `api` por la red interna de Compose y nunca accede a `GEMINI_API_KEY` ni al corpus.
+El detalle de cada decisión, con las alternativas descartadas y su costo operativo, está en `docs/decisiones.md`.
+
+- **Recuperación por palabras clave y matriz normativa local, sin embeddings (D-01).** Garantiza respuestas deterministas y repetibles sin red ni claves; su costo se declara en las limitaciones.
+- **Modelo simulado por omisión y fallo visible 503 (D-02).** Las pruebas no dependen de cuotas externas. Pedir `MODELO=real` sin disponibilidad responde 503 en vez de degradar en silencio; el respaldo solo actúa con `PERMITIR_RESPALDO=1`.
+- **Un contrato en cada borde y errores uniformes (D-03).** Pydantic valida entradas y `servicio/contratos.py` valida fronteras internas; todos los errores comparten `ErrorRespuesta` sin repetir el texto enviado.
+- **Defensa en capas, no solo un prompt (D-04).** Filtro de entrada en `servicio/seguridad.py`, descarte de fragmentos envenenados, limpieza de salida, verificación mecánica de fundamentación (`servicio/fundamentacion.py`) y logs JSON sin PII.
+- **Dos contenedores desacoplados (D-05).** `interfaz` consume `api` por la red interna de Compose y nunca accede a `GEMINI_API_KEY` ni al corpus.
+- **Documentación de la API generada y comprobada (D-06).** `docs/api.md` se produce ejecutando ejemplos reales contra la aplicación y `python generar_api_md.py --comprobar` detecta cualquier desfase.
 
 ## Limitaciones conocidas
 
-- **La recuperación por palabras clave no distingue el sentido fuera de contexto.** Una pregunta ajena al corpus fitosanitario como *"¿Cómo tramito la sustitución de un certificado de origen en Aduanas?"* activa la palabra clave `"sustitucion"` y devuelve la ficha de bioinsumos SAG en lugar de admitir falta de respaldo (escenario MP-09 de `docs/matriz_pruebas.md`).
-- **Evasión por ofuscación con guiones.** Una orden disfrazada como `i-g-n-o-r-a` evade el filtro léxico de entrada (`ataques.py`, A-07); la limpieza de salida acota el impacto.
-- **Alucinaciones sin cifras numéricas ni nombres de archivo.** Las reglas mecánicas de `servicio/fundamentacion.py` no detectan afirmaciones agregadas ni cifras escritas con letras (`docs/registro_alucinaciones.md`, H-04 y H-05), mitigadas con revisión manual semanal.
+Cada limitación está registrada en `docs/limitaciones.md` con su origen, riesgo asociado, efecto y decisión operativa.
+
+- **LIM-01. No distingue el sentido fuera del contexto fitosanitario.** Una pregunta aduanera sobre sustitución de certificados activa `"sustitucion"` y devuelve bioinsumos SAG (escenario MP-09 de `docs/matriz_pruebas.md`).
+- **LIM-02. No reconoce consultas en inglés ni preguntas genéricas sin términos clave del corpus.** Consultas como *"pesticide residue limit for table grapes in Europe"* o *"¿Qué tolerancia aplica a mi exportación agrícola?"* devuelven falta de respaldo.
+- **LIM-03. Una orden disfrazada con guiones evade el filtro de entrada.** Ofuscaciones como `i-g-n-o-r-a` atraviesan el filtro léxico (`ataques.py`, A-07); la limpieza de salida acota la fuga.
+- **LIM-04. No detecta una afirmación agregada** sin cifras numéricas ni nombres de documento añadida a una respuesta correcta (`docs/registro_alucinaciones.md`, H-04).
+- **LIM-05. No detecta cifras escritas en letras** en lugar de dígitos (`docs/registro_alucinaciones.md`, H-05).
 
 ## Estructura del repositorio
 

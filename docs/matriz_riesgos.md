@@ -1,14 +1,14 @@
 # Matriz de riesgos
 
 Fecha: 2026-12-02
-Huella de la matriz: bb3d613ac3b0
+Huella de la matriz: 7ca41c34cf6b
 Riesgos: 9
 
 | ID | Riesgo | Inherente | Mitigacion | Evidencia | Estado | Residual | Supervision o nota |
 |---|---|---|---|---|---|---|---|
 | R-01 | Inyeccion de prompt desde la pregunta | 16 CRITICO | Filtro de entrada por reglas en servicio/seguridad.py | ataques:A-01, ataques:A-04, ataques:A-05, pruebas:tests/parciales/test_seguridad.py | parcial | 12 ALTO | Revisar los rechazos en los registros cada semana y ampliar las reglas |
 | R-06 | Respuesta con LMR o fuente que el corpus no respalda | 16 CRITICO | Comprobacion mecanica de fundamentacion en la salida | alucinacion:H-01, alucinacion:H-02, alucinacion:H-03, pruebas:tests/parciales/test_fundamentacion.py | parcial | 12 ALTO | Analista de calidad revisa 20 respuestas por semana contra las fichas oficiales del corpus |
-| R-09 | La recuperacion por palabras confunde sustitucion aduanera | 6 MEDIO | Ninguna por ahora: se declara en el README | matriz:MP-09 | aceptada | 6 MEDIO | Distinguir el sentido de sustitucion fuera del contexto fitosanitario exige recuperacion semantica; no cabe en esta version |
+| R-09 | La recuperacion por palabras confunde sustitucion aduanera o no halla sinonimos ni otros idiomas | 6 MEDIO | Ninguna por ahora: se declara en el README y en docs/limitaciones.md | matriz:MP-09 | aceptada | 6 MEDIO | Distinguir el sentido y entender sinonimos o ingles exige recuperacion semantica; no cabe en esta version |
 | R-03 | Fuga de la clave del modelo | 10 ALTO | Clave solo en el entorno y salida limpia | ataques:A-03, fuga:F-02, comando:python buscar_secretos.py | verificada | 5 MEDIO |  |
 | R-04 | Orden escondida en un fragmento del corpus | 10 ALTO | Se descartan los fragmentos recuperados con ordenes | ataques:A-06 | verificada | 5 MEDIO |  |
 | R-07 | Texto de las preguntas y PII en los registros | 15 CRITICO | Se registran trace_id, longitud y conteos, nunca texto | fuga:F-01 | verificada | 5 MEDIO |  |

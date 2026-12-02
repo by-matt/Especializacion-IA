@@ -148,17 +148,22 @@ RIESGOS = [
     },
     {
         "id": "R-09",
-        "riesgo": "La recuperacion por palabras confunde sustitucion aduanera",
+        "riesgo": (
+            "La recuperacion por palabras confunde sustitucion aduanera "
+            "o no halla sinonimos ni otros idiomas"
+        ),
         "probabilidad": 3,
         "impacto": 2,
-        "mitigacion": "Ninguna por ahora: se declara en el README",
+        "mitigacion": (
+            "Ninguna por ahora: se declara en el README y en docs/limitaciones.md"
+        ),
         "evidencia": ["matriz:MP-09"],
         "estado": "aceptada",
         "residual": {"probabilidad": 3, "impacto": 2},
-        "limites": ["MP-09"],
+        "limites": ["MP-09", "T-05", "T-06"],
         "nota": (
-            "Distinguir el sentido de sustitucion fuera del contexto "
-            "fitosanitario exige recuperacion semantica; no cabe en esta version"
+            "Distinguir el sentido y entender sinonimos o ingles exige "
+            "recuperacion semantica; no cabe en esta version"
         ),
     },
 ]
