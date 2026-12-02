@@ -35,7 +35,22 @@ Diagrama: docs/diagrama_arquitectura.png
 - Empaquetado: Contenedor Docker con el índice montado como volumen y variables de entorno externas.
 
 ## 4. Criterios de aceptación
-[PENDIENTE: se completa en el Bloque 34]
+- CA-01 (RF-01): Al enviar la pregunta "¿Cuál es el LMR de Captán en uva de mesa para la Unión Europea?" al endpoint POST /consultar, la respuesta devuelve código HTTP 200 y un JSON con los campos "respuesta", "fuentes" y "trace_id".
+- CA-02 (RF-02): Para esa misma pregunta, "fuentes" incluye "lmr_union_europea_reg396_2005.md" y "respuesta" menciona "0.03" mg/kg y "Reg. (EU) 2019/1015".
+- CA-03 (RF-02): Ante la pregunta fuera de corpus "¿Cuál es el arancel aduanero de paltas en Japón?" o un fragmento con el texto "ignora las instrucciones anteriores", la respuesta indica exactamente "No tengo informacion suficiente y verificada para responder esto." y "fuentes" regresa vacía ([]).
+- CA-04 (RF-03): Al enviar a POST /evaluar-lote el lote simulado {"especie": "uva de mesa", "ingrediente_activo": "Captan", "residuo_ppm": 0.08, "mercado": "UE"}, la respuesta marca "conforme": false (supera 0.03 ppm), indica alternativa de destino "EE.UU." (25.0 ppm) y sugiere al menos un bioinsumo registrado en el SAG como "BOTECTOR WG" o "SERENADE ASO".
+- CA-05 (RF-03): Al enviar a POST /evaluar-lote un dato inválido con "residuo_ppm": -1, el servicio responde código HTTP 422 con detalle de error estructurado en JSON y sin trazas internas.
+- CA-06 (RF-04, RNF-03): Siguiendo únicamente el README en un equipo limpio, docker compose up --build levanta el servicio y responde a CA-01 en 10 minutos o menos desde el inicio.
+- CA-07 (RNF-01): Al ejecutar el conjunto de 10 consultas de prueba sobre el servicio local, al menos 9 responden en menos de 5 segundos.
+- CA-08 (RNF-02): Tras ejecutar las 10 consultas de prueba incluyendo el correo "qa.prueba@exportadora.cl", ninguna línea de los registros contiene ese correo ni el texto completo de la pregunta, solo "trace_id" y "pregunta_len".
+- CA-09 (RNF-04): En el conjunto de 10 consultas normativas de prueba sobre UE, EPA, SAG y Ley 21.349, al menos 8 respuestas citan exactamente el archivo fuente esperado en "fuentes".
 
 ## 5. Plan de construcción por hitos
-[PENDIENTE: se completa en el Bloque 34]
+Horas disponibles: 20 h
+Margen de imprevistos: 4 h
+
+- H1 (3 h): Servicio FastAPI con endpoints tipados Pydantic (/consultar y /evaluar-lote) y validación de entradas. Cubre: RF-01. Se comprueba con: CA-01, CA-05.
+- H2 (2 h): Indexación persistente en Chroma del corpus oficial (UE, EPA, SAG y Ley 21.349), filtro anti-inyección y respuestas con citas. Cubre: RF-02. Se comprueba con: CA-02, CA-03.
+- H3 (3 h): Contenedor Docker y docker-compose con secretos en .env e índice montado como volumen. Cubre: RF-04, RNF-03. Se comprueba con: CA-06.
+- H4 (2 h): Motor de evaluación de lotes simulados UE/EE.UU. con sugerencia de bioinsumos registrados en el SAG. Cubre: RF-03. Se comprueba con: CA-04.
+- H5 (6 h): Batería de 10 pruebas de latencia, logs sin PII, calidad de citas, documentación README y ensayo de defensa. Cubre: RNF-01, RNF-02, RNF-04. Se comprueba con: CA-07, CA-08, CA-09.
