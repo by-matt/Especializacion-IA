@@ -27,6 +27,19 @@ app = FastAPI(
 )
 registrar(app)
 
+ERRORES_SALUD = {
+    503: {
+        "model": ErrorRespuesta,
+        "description": "El modelo no esta disponible.",
+    },
+}
+ERRORES_CONSULTA = {
+    422: {"model": ErrorRespuesta, "description": "Entrada invalida."},
+    503: {
+        "model": ErrorRespuesta,
+        "description": "El modelo no esta disponible.",
+    },
+}
 ERRORES_ENTRADA = {
     422: {"model": ErrorRespuesta, "description": "Entrada invalida."},
 }
@@ -41,6 +54,7 @@ ERRORES_RECURSO = {
     response_model=SaludResponse,
     tags=["sistema"],
     summary="Comprobar el estado del servicio",
+    responses=ERRORES_SALUD,
 )
 def salud():
     """Confirma disponibilidad, entorno, credencial y modelo activo (503 si no hay modelo)."""
@@ -67,6 +81,7 @@ def salud():
     response_model=SaludResponse,
     tags=["sistema"],
     summary="Alias de comprobacion de salud",
+    responses=ERRORES_SALUD,
 )
 def health():
     """Alias de disponibilidad compatible con el diagrama de arquitectura."""
@@ -78,7 +93,7 @@ def health():
     response_model=RespuestaConsulta,
     tags=["consultas"],
     summary="Consultar normativa fitosanitaria oficial",
-    responses=ERRORES_ENTRADA,
+    responses=ERRORES_CONSULTA,
 )
 def consultar(consulta: Consulta):
     """Responde consultas regulatorias con fuentes verificadas y trace_id."""
