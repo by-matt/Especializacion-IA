@@ -63,6 +63,10 @@ Esto detiene y elimina los contenedores y la red privada del proyecto sin borrar
 - **La interfaz devuelve HTTP `502` (`api_no_disponible`):** el servicio `api` no responde dentro de la red de Compose. Revisa `docker compose logs api` y confirma que `API_URL` en `compose.yaml` apunta a `http://api:8000` (nunca `localhost`).
 - **Error `"/requirements.txt": not found` al construir:** verifica que ejecutas `docker compose` desde la raíz del repositorio y que existe `interfaz/requirements.txt`.
 
+## Limitaciones conocidas
+
+- **La recuperación por palabras clave no distingue el sentido fuera de contexto.** Una pregunta ajena al corpus fitosanitario como *"¿Cómo tramito la sustitución de un certificado de origen en Aduanas?"* activa la palabra clave `"sustitucion"` y devuelve la ficha de bioinsumos SAG en lugar de admitir falta de respaldo. Escenario `MP-09` de `docs/matriz_pruebas.md`, clasificado como `limitacion`.
+
 ## Verificación cruzada
 
 El registro de la verificación desde clon limpio siguiendo únicamente este documento se guarda en `docs/verificacion_cruzada.md`. La ficha de diseño funcional y el registro de pruebas de la API están en `docs/ficha_diseno_funcional.md` y `docs/registro_pruebas.md`.
