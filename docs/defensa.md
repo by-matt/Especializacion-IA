@@ -8,7 +8,7 @@ El equipo de calidad fitosanitaria de una exportadora frutícola chilena atiende
 
 ## 2. Arquitectura (2 min)
 
-El servicio es una API con FastAPI que expone salud, consultas normativas, evaluación de lotes y estado de lotes simulados. La interfaz web corre en otro contenedor sin acceso a credenciales y solo habla con la API; ambos arrancan con Docker Compose y la interfaz espera a que la API esté sana (D-05). Cada consulta atraviesa cuatro capas: el filtro léxico de entrada rechaza órdenes hostiles; la recuperación busca palabras clave y la matriz LMR local sobre las cinco fichas públicas (D-01); el modelo redacta la respuesta; y la comprobación de salida descarta cifras o fuentes que el corpus no respalda (D-04). Cada borde valida contratos estrictos y los errores siempre comparten forma sin repetir la entrada del usuario (D-03). Por omisión atiende un modelo simulado para probar sin red ni clave; si se pide el modelo real sin clave, responde 503 en vez de sustituirlo en silencio (D-02). La referencia de la API se genera ejecutando 12 ejemplos reales y una prueba falla si deriva del servicio (D-06). En total hay 146 pruebas automáticas que corren en segundos.
+El servicio es una API con FastAPI que expone salud, consultas normativas, evaluación de lotes y estado de lotes simulados. La interfaz web corre en otro contenedor sin acceso a credenciales y solo habla con la API; ambos arrancan con Docker Compose y la interfaz espera a que la API esté sana (D-05). Cada consulta atraviesa cuatro capas: el filtro léxico de entrada rechaza órdenes hostiles; la recuperación busca palabras clave y la matriz LMR local sobre las cinco fichas públicas (D-01); el modelo redacta la respuesta; y la comprobación de salida descarta cifras o fuentes que el corpus no respalda (D-04). Cada borde valida contratos estrictos y los errores siempre comparten forma sin repetir la entrada del usuario (D-03). Por omisión atiende un modelo simulado para probar sin red ni clave; si se pide el modelo real sin clave, responde 503 en vez de sustituirlo en silencio (D-02). La referencia de la API se genera ejecutando 12 ejemplos reales y una prueba falla si deriva del servicio (D-06). En total hay 177 pruebas automáticas que corren en segundos.
 
 ## 3. Riesgos y límites (2 min)
 
@@ -16,13 +16,13 @@ La matriz tiene 9 riesgos. Dos siguen en nivel alto aunque tienen mitigación, y
 
 ## 4. Demo (2 min)
 
-- Servicio vivo
-- Una respuesta con su fuente
-- El estado de un lote
-- Un error uniforme
-- Un ataque rechazado
-- Una limitación a la vista
-- Una falla honesta sin modelo
+- PASO-1 Servicio vivo
+- PASO-2 Una respuesta con su fuente
+- PASO-3 El estado de un lote
+- PASO-4 Un error uniforme
+- PASO-5 Un ataque rechazado
+- PASO-6 Una limitación a la vista
+- PASO-7 Una falla honesta sin modelo
 
 ## 5. Cierre (1 min)
 

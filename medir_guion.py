@@ -266,6 +266,26 @@ def diapositivas(texto):
     return True, f"{len(filas)} diapositivas cubren las 5 secciones"
 
 
+def demo_coincide(texto):
+    import ensayo_demo  # aqui, para no crear un ciclo de importacion
+
+    listados = re.findall(
+        r"^- (PASO-\d+) (.+)$", cuerpo_de(texto, "demo"), re.M
+    )
+    if not listados:
+        return False, "la seccion Demo no lista pasos PASO-n"
+    reales = [(p["id"], p["titulo"]) for p in ensayo_demo.PASOS]
+    if len(listados) != len(reales):
+        return False, (
+            f"el guion lista {len(listados)} pasos y la demo tiene "
+            f"{len(reales)}"
+        )
+    for (id_g, t_g), (id_d, t_d) in zip(listados, reales):
+        if id_g != id_d or normal(t_g) != normal(t_d):
+            return False, f"{id_g} dice '{t_g}' y la demo '{t_d}'"
+    return True, f"los {len(reales)} pasos coinciden con ensayo_demo.py"
+
+
 def pendientes_y_secretos(texto):
     if PENDIENTE.search(texto):
         return False, "quedan marcas de pendiente en el guion"
@@ -286,7 +306,8 @@ def main():
         ("GUION-5", "cifras", cifras(texto)),
         ("GUION-6", "tecnologias", tecnologias(texto)),
         ("GUION-7", "diapositivas", diapositivas(texto)),
-        ("GUION-8", "pendientes y secretos", pendientes_y_secretos(texto)),
+        ("GUION-8", "demo", demo_coincide(texto)),
+        ("GUION-9", "pendientes y secretos", pendientes_y_secretos(texto)),
     ]
     cumplidas = 0
     for id_, nombre, (ok, evidencia) in comprobaciones:

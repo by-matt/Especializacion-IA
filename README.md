@@ -96,6 +96,12 @@ Verificadores de calidad, integración y seguridad disponibles sin red ni claves
 - `python verificar_decisiones.py` (decisiones en `docs/decisiones.md` y limitaciones en `docs/limitaciones.md`)
 - `python verificar_readme.py` (coherencia técnica de este documento)
 
+Defensa y Gate 3 (requieren los puertos 8000 y 8001 libres para la demo):
+
+- `python medir_guion.py` (el guion de `docs/defensa.md` cabe en su tiempo, sus cifras son ciertas y lista los mismos pasos que la demo)
+- `python ensayo_demo.py` (ejecuta y cronometra los 7 pasos de la demo); `--respaldo` escribe `docs/demo_respaldo.md` y `--comprobar` falla si el respaldo quedó viejo
+- `python verificar_gate3.py` (ejecuta todas las comprobaciones y calcula el puntaje con `rubrica_gate3.py`); `--con-docker` incluye lo que vive en los contenedores y `--escribir` guarda el informe en `docs/gate3.md`
+
 ## Decisiones técnicas
 
 El detalle de cada decisión, con las alternativas descartadas y su costo operativo, está en `docs/decisiones.md`.
@@ -125,6 +131,7 @@ Cada limitación está registrada en `docs/limitaciones.md` con su origen, riesg
 - `tests/`: pruebas HTTP de la API (`tests/test_api.py`) y suites parciales aisladas en `tests/parciales/`.
 - `docs/`: ficha de diseño funcional, matrices, registros de pruebas, alucinaciones, riesgos y diario de fricción.
 - `compose.yaml`, `Dockerfile`, `requirements.txt` y `requirements-dev.txt`: empaquetado, dependencias y composición.
+- `ensayo_demo.py`, `rubrica_gate3.py` y `verificar_gate3.py`: ensayo de la demo, rúbrica del Gate 3 como datos y verificador que calcula el puntaje.
 
 ## Problemas frecuentes
 

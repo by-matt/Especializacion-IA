@@ -103,3 +103,36 @@ def test_pendiente_o_secreto_falla():
     ok_s, ev_s = m.pendientes_y_secretos(TEXTO + f"\nGEMINI_API_KEY={clave}\n")
     assert not ok_s
     assert clave not in ev_s
+
+
+def test_la_demo_del_guion_coincide_con_el_ensayo():
+    ok, evidencia = m.demo_coincide(TEXTO)
+    assert ok, evidencia
+
+
+def test_un_paso_con_otro_titulo_falla():
+    cambiado = TEXTO.replace("- PASO-3 El estado de un lote", "- PASO-3 Un lote")
+    ok, evidencia = m.demo_coincide(cambiado)
+    assert not ok
+    assert "PASO-3" in evidencia
+
+
+def test_un_paso_de_menos_falla():
+    sin_paso = TEXTO.replace("- PASO-7 Una falla honesta sin modelo\n", "")
+    ok, evidencia = m.demo_coincide(sin_paso)
+    assert not ok
+    assert "6 pasos" in evidencia
+
+
+def test_un_guion_sin_pasos_falla():
+    sin_ids = re.sub(r"^- PASO-\d+ ", "- ", TEXTO, flags=re.M)
+    ok, evidencia = m.demo_coincide(sin_ids)
+    assert not ok
+    assert "PASO-n" in evidencia
+
+
+def test_mayusculas_y_tildes_no_cuentan():
+    ok, evidencia = m.demo_coincide(
+        TEXTO.replace("Una limitación a la vista", "UNA LIMITACION A LA VISTA")
+    )
+    assert ok, evidencia
