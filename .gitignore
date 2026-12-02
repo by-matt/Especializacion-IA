@@ -15,6 +15,7 @@ __pycache__/
 vectorstore/
 vectorstore_ejemplo/
 indice_gate2/
+data_fuentes_raw/
 
 # Archivos del sistema operativo y del editor
 .DS_Store
