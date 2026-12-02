@@ -5,8 +5,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha | 2026-12-02 17:56 |
-| Commit del código | e404a2c (sin cambios) |
+| Fecha | 2026-12-02 20:49 |
+| Commit del código | 96045b8 (sin cambios) |
 | Destino probado | http://127.0.0.1:8080 -> http://127.0.0.1:8000 |
 
 ## Componentes
@@ -17,12 +17,12 @@
 | API | real | contenedor agroexport-compliance/api:0.4 (puerto 8000) |
 | Recuperación | simulado | corpus oficial en disco + matriz normativa en servicio/cadena.py |
 | Datos de lotes | simulado | LOTES_SIMULADOS en servicio/logica.py |
-| Modelo | respaldo | ModeloRespaldo, porque el modelo real no esta listo |
+| Modelo | simulado | ModeloSimulado, sin red ni clave |
 
 ## Resultados
 
 - Escenarios: 14 de 14 cumplidos
-- Pruebas automáticas: 78 pasan, 0 fallan, 3 omitidas
+- Pruebas automáticas: 177 pasan, 0 fallan, 3 omitidas
 
 | Escenario | Descripción | Resultado |
 |---|---|---|
@@ -41,15 +41,14 @@
 | E-13 | definicion legal de bioestimulante en Ley 21.349 | pasa |
 | E-14 | sinonimo alternativas biologicas para reemplazar fungicidas | pasa |
 <!-- AUTO:FIN -->
-
 ## Qué se observó
 
 La primera consulta tras el arranque del contenedor tardó entre ~367 ms y 537 ms (carga perezosa del corpus en disco), mientras que las consultas siguientes se estabilizaron entre 14 ms y 35 ms pasando por la interfaz web (`:8080`) y entre 10 ms y 37 ms en la API directa (`:8000`). La interfaz propagó correctamente tanto las respuestas `200` como los rechazos `422` de validación y mantuvo resultados idénticos entre corridas consecutivas. En la verificación previa sin permiso de respaldo (`MODELO=real` sin `PERMITIR_RESPALDO=1`), `/salud` devolvió `503` con `modelo_activo: "ninguno"` y las 12 consultas normativas fallaron explícitamente con `503 modelo_no_disponible`, evitando degradación silenciosa. Durante el ciclo iterativo, el escenario de control `E-14` detectó una brecha real de vocabulario para alternativas biológicas y el escenario fuera de alcance `E-09` frenó una ampliación genérica (`"estado"`) que rompía la abstención.
 
 ## Qué no se probó
 
-El componente **Modelo** corrió con el **respaldo** temporal (`ModeloRespaldo`, activado de forma explícita con `MODELO=real` y `PERMITIR_RESPALDO=1`) porque el cliente real de Gemini aún no está integrado en `servicio/respaldo.py` (`CLIENTE_INTEGRADO = False`). En consecuencia, las 3 pruebas parametrizadas de contrato sobre `ModeloReal` quedaron omitidas y no se midieron latencia real de red, cuotas, timeouts ni variabilidad de redacción de un LLM externo. Tampoco se probó persistencia externa ni base de datos real: la recuperación operó sobre los archivos locales de `corpus/` más la matriz normativa y la consulta de lotes utilizó `LOTES_SIMULADOS`. Quedan fuera de esta corrida pruebas de carga concurrente, TLS/autenticación externa y operación en un entorno productivo multiusuario.
+El componente **Modelo** corrió con el modelo simulado (`ModeloSimulado`, `MODELO=simulado` y `PERMITIR_RESPALDO=0`), sin red ni clave; el **respaldo** (`ModeloRespaldo`) no se activó en esta corrida y el cliente real de Gemini sigue sin integrarse en `servicio/respaldo.py` (`CLIENTE_INTEGRADO = False`). En consecuencia, las 3 pruebas parametrizadas de contrato sobre `ModeloReal` quedaron omitidas y no se midieron latencia real de red, cuotas, timeouts ni variabilidad de redacción de un LLM externo. Tampoco se probó persistencia externa ni base de datos real: la recuperación operó sobre los archivos locales de `corpus/` más la matriz normativa y la consulta de lotes utilizó `LOTES_SIMULADOS`. Quedan fuera de esta corrida pruebas de carga concurrente, TLS/autenticación externa y operación en un entorno productivo multiusuario.
 
 ## Siguiente paso
 
-Construir la matriz formal de pruebas y los criterios de calidad en la siguiente unidad (U3.5), incorporar el cliente real de Gemini dentro de `ModeloReal` en `servicio/respaldo.py` (`CLIENTE_INTEGRADO = True`), ejecutar las 3 pruebas de contrato del modelo real sin omisiones usando `GEMINI_API_KEY` desde entorno y retirar `ModeloRespaldo` conforme a la condición declarada en `docs/respaldos.md`, volviendo a ejecutar `registrar_ejecucion.py` para dejar constancia del paso a modo `real`.
+Esta corrida es la evidencia del Gate 3 (commit `96045b8`) y la verifica `python verificar_gate3.py --con-docker`. Queda pendiente integrar el cliente real de Gemini en `ModeloReal` (`servicio/respaldo.py`, `CLIENTE_INTEGRADO = True`), ejecutar sin omisiones las 3 pruebas de contrato del modelo real con `GEMINI_API_KEY` desde el entorno y volver a ejecutar `registrar_ejecucion.py` para dejar constancia del paso a modo `real`.
