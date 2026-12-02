@@ -14,8 +14,10 @@ Servicio fitosanitario de cumplimiento de Límites Máximos de Residuos (LMR) pa
    - **macOS / Linux:** `cp .env.example .env`
    - **Windows PowerShell:** `Copy-Item .env.example .env`
 2. Revisa y completa las variables en `.env` (este archivo está excluido en `.gitignore` y `.dockerignore`, nunca se sube al repositorio):
-   - `GEMINI_API_KEY` *(secreto, opcional para arranque)*: clave de API de Google Gemini obtenida en Google AI Studio. Si se deja vacía, el servicio arranca normalmente y `GET /salud` informa `"modelo": "sin clave"`.
+   - `GEMINI_API_KEY` *(secreto, opcional para arranque)*: clave de API de Google Gemini obtenida en Google AI Studio. Si se deja vacía, el servicio arranca normalmente en modo simulado y `GET /salud` informa `"modelo": "sin clave"`.
    - `ENTORNO` *(configuración)*: entorno de ejecución (`desarrollo` o `produccion`). Valor por omisión: `desarrollo`.
+   - `MODELO` *(configuración)*: implementación que atiende consultas (`simulado` por omisión, o `real`).
+   - `PERMITIR_RESPALDO` *(configuración)*: `0` por omisión (falla visible `503` si se pide `MODELO=real` sin disponibilidad); `1` activa explícitamente `ModeloRespaldo` y lo declara en `/salud`.
 
 ## Cómo arrancar
 

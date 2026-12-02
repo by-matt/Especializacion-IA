@@ -3,8 +3,9 @@
 from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Path
+from fastapi.responses import JSONResponse
 
-from servicio import config, logica
+from servicio import config, logica, respaldo
 from servicio.errores import registrar
 from servicio.esquemas import (
     Consulta,
@@ -18,7 +19,7 @@ from servicio.esquemas import (
 
 app = FastAPI(
     title="AgroExport Compliance AI",
-    version="0.3.0",
+    version="0.4.0",
     description=(
         "Servicio fitosanitario de cumplimiento LMR (UE Reg. 396/2005, US EPA 40 CFR 180) "
         "y sustitucion con bioinsumos registrados en el SAG de Chile."
@@ -42,14 +43,23 @@ ERRORES_RECURSO = {
     summary="Comprobar el estado del servicio",
 )
 def salud():
-    """Confirma disponibilidad, entorno y estado de credencial sin exponer secretos."""
+    """Confirma disponibilidad, entorno, credencial y modelo activo (503 si no hay modelo)."""
     modelo = "configurado" if config.modelo_configurado() else "sin clave"
-    return SaludResponse(
-        estado="ok",
-        servicio="AgroExport Compliance AI",
-        entorno=config.entorno(),
-        modelo=modelo,
-    )
+    datos = {
+        "servicio": "AgroExport Compliance AI",
+        "entorno": config.entorno(),
+        "modelo": modelo,
+    }
+    try:
+        activo = respaldo.elegir_modelo().nombre
+    except respaldo.ModeloNoDisponible as err:
+        datos |= {
+            "estado": "error",
+            "modelo_activo": "ninguno",
+            "motivo": str(err),
+        }
+        return JSONResponse(datos, status_code=503)
+    return SaludResponse(estado="ok", modelo_activo=activo, **datos)
 
 
 @app.get(

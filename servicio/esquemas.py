@@ -53,6 +53,9 @@ class SaludResponse(BaseModel):
     modelo: str = Field(
         description="Disponibilidad de credencial de modelo ('configurado' o 'sin clave')."
     )
+    modelo_activo: str = Field(
+        description="Implementacion de modelo que atiende actualmente ('simulado', 'respaldo' o 'real')."
+    )
 
 
 class Consulta(BaseModel):
