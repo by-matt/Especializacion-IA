@@ -25,3 +25,13 @@ def clave_modelo() -> str:
             "Falta la variable de entorno GEMINI_API_KEY."
         )
     return clave
+
+
+def modelo_pedido() -> str:
+    """Que modelo se quiere usar: 'simulado' (por omision) o 'real'."""
+    return os.environ.get("MODELO", "simulado")
+
+
+def respaldo_permitido() -> bool:
+    """El respaldo solo se activa si alguien lo permite a proposito."""
+    return os.environ.get("PERMITIR_RESPALDO", "0") == "1"
