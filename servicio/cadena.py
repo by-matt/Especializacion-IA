@@ -10,10 +10,14 @@ sin Docker):
 
 from __future__ import annotations
 
+import logging
 import unicodedata
 from pathlib import Path
 
+from servicio import fundamentacion, seguridad
 from servicio.contratos import Fragmento, exigir
+
+logger = logging.getLogger("servicio")
 
 RAIZ_PROYECTO = Path(__file__).resolve().parent.parent
 DIR_CORPUS = RAIZ_PROYECTO / "corpus"
@@ -417,12 +421,43 @@ def empaquetar(texto: str, fragmentos: list[dict[str, str]]) -> tuple[str, list[
     return texto, fuentes
 
 
+def sin_fragmentos_sospechosos(
+    fragmentos: list[dict[str, str]],
+) -> list[dict[str, str]]:
+    """Descarta los fragmentos que traen ordenes escondidas como datos."""
+    limpios: list[dict[str, str]] = []
+    for f in fragmentos:
+        regla = seguridad.detectar_inyeccion(f["texto"])
+        if regla:
+            logger.warning("fragmento descartado regla=%s", regla)
+        else:
+            limpios.append(f)
+    return limpios
+
+
 def ejecutar(pregunta: str, modelo=None) -> tuple[str, list[str]]:
-    """Ejecuta la cadena completa validando los contratos en cada frontera."""
+    """Ejecuta la cadena completa validando contratos, seguridad y fundamentacion."""
     modelo = modelo or ModeloSimulado()
+    regla = seguridad.detectar_inyeccion(pregunta)
+    if regla:
+        logger.warning(
+            "pregunta rechazada regla=%s longitud=%d",
+            regla,
+            len(pregunta),
+        )
+        return seguridad.RECHAZO, []
     fragmentos = recuperar(pregunta)
     exigir(list[Fragmento], fragmentos, "recuperar")
+    fragmentos = sin_fragmentos_sospechosos(fragmentos)
     prompt = construir_prompt(pregunta, fragmentos)
     texto = modelo.generar(prompt)
     exigir(str, texto, "generar")
+    texto = seguridad.limpiar_salida(texto, internos=[INSTRUCCION])
+    problemas = fundamentacion.problemas_de_respaldo(
+        texto, fragmentos, SIN_INFORMACION
+    )
+    if problemas:
+        codigos = ",".join(codigo for codigo, _ in problemas)
+        logger.warning("respuesta sin respaldo codigos=%s", codigos)
+        return SIN_INFORMACION, []
     return empaquetar(texto, fragmentos)
