@@ -47,6 +47,12 @@ class SaludResponse(BaseModel):
     servicio: str = Field(
         description="Nombre identificador del servicio fitosanitario."
     )
+    entorno: str = Field(
+        description="Entorno de ejecucion configurado (por ejemplo desarrollo o produccion)."
+    )
+    modelo: str = Field(
+        description="Disponibilidad de credencial de modelo ('configurado' o 'sin clave')."
+    )
 
 
 class Consulta(BaseModel):

@@ -1,6 +1,7 @@
 # Entornos virtuales
 venv/
 .venv/
+.venv-viejo/
 env/
 
 # Variables de entorno y secretos
@@ -10,6 +11,7 @@ env/
 __pycache__/
 *.py[cod]
 *.egg-info/
+.pytest_cache/
 
 # Bases de datos vectoriales e indices locales (regenerables)
 vectorstore/
