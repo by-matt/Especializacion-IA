@@ -17,7 +17,9 @@ Operaciones principales (documentadas en http://127.0.0.1:8000/docs y con ejempl
 
 ## Instalación para desarrollo
 
-Solo es necesaria para correr la batería de pruebas o ejecutar la API sin Docker. Desde la raíz del repositorio:
+**Para ejecutar la aplicación completa con Docker Compose no necesitas entorno virtual ni instalar librerías de Python en tu equipo** (pasa directo a [Configuración](#configuración) y [Cómo arrancar](#cómo-arrancar)).
+
+La instalación en entorno virtual local es opcional y solo se utiliza para correr la suite de pruebas (`pytest`), los verificadores locales y el arranque de la API sin Docker desde la raíz del repositorio:
 
 ```bash
 python -m venv .venv
@@ -145,9 +147,17 @@ Cada limitación está registrada en `docs/limitaciones.md` con su origen, riesg
 
 El registro de la verificación desde clon limpio se guarda en `docs/verificacion_cruzada.md`. La ficha de diseño funcional y el registro de pruebas de la API están en `docs/ficha_diseno_funcional.md` y `docs/registro_pruebas.md`.
 
-## Entregas anteriores (Módulo 1 y Módulo 2)
+## Entregas por Gate (README y enlaces)
 
-El repositorio conserva las entregas previas del programa:
+El repositorio conserva la evolución incremental del programa; cada Gate cuenta con su README archivado y sus enlaces directos en GitHub:
 
-- Gate 1 (CLI y consumo base): `main.py`, `cliente.py`, `docs/arquitectura.md` y `docs/decision_modelo.md`.
-- Gate 2 (Servicio RAG modular): `servicio_rag.py`, `test_gate2.py`, `verificar_entorno.py` y `decision_personalizacion.md`.
+- **Gate 1 — Habilitación técnica (20%, CLI y consumo base):** `docs/README_gate1.md` (`main.py`, `cliente.py`, `docs/arquitectura.md`, `docs/decision_modelo.md`)
+  - README Gate 1: https://github.com/by-matt/Especializacion-IA/blob/main/docs/README_gate1.md
+  - Entrega Gate 1: https://github.com/by-matt/Especializacion-IA/commit/c4c2b10 (ajuste README: https://github.com/by-matt/Especializacion-IA/commit/bcccc21)
+- **Gate 2 — Servicio IA modular con RAG (35%):** `docs/README_gate2.md` (`servicio_rag.py`, `test_gate2.py`, `verificar_entorno.py`, `decision_personalizacion.md`)
+  - README Gate 2: https://github.com/by-matt/Especializacion-IA/blob/main/docs/README_gate2.md
+  - Entrega Gate 2: https://github.com/by-matt/Especializacion-IA/commit/eb1e008 (ajuste README: https://github.com/by-matt/Especializacion-IA/commit/b37db25)
+- **Gate 3 / Capstone — Aplicación generativa end-to-end (45%, AgroExport Compliance AI):** `README.md` (este documento) y `docs/gate3.md`
+  - README Gate 3: https://github.com/by-matt/Especializacion-IA/blob/main/README.md
+  - Informe Gate 3: https://github.com/by-matt/Especializacion-IA/blob/main/docs/gate3.md
+  - Repositorio: https://github.com/by-matt/Especializacion-IA
