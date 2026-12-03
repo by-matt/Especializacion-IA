@@ -5,8 +5,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha | 2026-12-02 20:49 |
-| Commit del código | 96045b8 (sin cambios) |
+| Fecha | 2026-12-02 21:08 |
+| Commit del código | 5f84bdd (sin cambios) |
 | Destino probado | http://127.0.0.1:8080 -> http://127.0.0.1:8000 |
 
 ## Componentes
@@ -51,4 +51,4 @@ El componente **Modelo** corrió con el modelo simulado (`ModeloSimulado`, `MODE
 
 ## Siguiente paso
 
-Esta corrida es la evidencia del Gate 3 (commit `96045b8`) y la verifica `python verificar_gate3.py --con-docker`. Queda pendiente integrar el cliente real de Gemini en `ModeloReal` (`servicio/respaldo.py`, `CLIENTE_INTEGRADO = True`), ejecutar sin omisiones las 3 pruebas de contrato del modelo real con `GEMINI_API_KEY` desde el entorno y volver a ejecutar `registrar_ejecucion.py` para dejar constancia del paso a modo `real`.
+Esta corrida es la evidencia del Gate 3 (commit `5f84bdd`) y la verifica `python verificar_gate3.py --con-docker`. Queda pendiente integrar el cliente real de Gemini en `ModeloReal` (`servicio/respaldo.py`, `CLIENTE_INTEGRADO = True`), ejecutar sin omisiones las 3 pruebas de contrato del modelo real con `GEMINI_API_KEY` desde el entorno y volver a ejecutar `registrar_ejecucion.py` para dejar constancia del paso a modo `real`.
